@@ -37,3 +37,7 @@ export function getScoreDistribution() {
 export function getRecentActivities(params) {
   return request.get('/admin/dashboard/activities', { params })
 }
+
+export function getTodayCheckinCount() {
+  return request.get('/admin/dashboard/checkin-today')
+}

@@ -49,4 +49,9 @@ public class AdminDashboardController {
     public Result<List<Map<String, Object>>> getActivities(@RequestParam(defaultValue = "10") int size) {
         return Result.success(dashboardService.getRecentActivities(size));
     }
+
+    @GetMapping("/checkin-today")
+    public Result<Map<String, Object>> getTodayCheckinCount() {
+        return Result.success(dashboardService.getTodayCheckinCount());
+    }
 }

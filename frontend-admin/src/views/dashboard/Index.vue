@@ -80,6 +80,7 @@ import VChart from 'vue-echarts'
 import {
   getStatistics, getDailyActiveUsers,
   getLevelCompletion, getScoreDistribution,
+  getTodayCheckinCount,
 } from '@/api/dashboard'
 import { User, Reading, Headset, Collection, Top, Bottom } from '@element-plus/icons-vue'
 
@@ -97,6 +98,7 @@ const statistics = reactive({
   totalVocabulary: 0,
   totalReading: 0,
   totalListening: 0,
+  todayCheckin: 0,
 })
 
 const animatedValues = reactive({
@@ -104,6 +106,7 @@ const animatedValues = reactive({
   totalVocabulary: 0,
   totalReading: 0,
   totalListening: 0,
+  todayCheckin: 0,
 })
 
 const statCards = computed(() => [
@@ -137,6 +140,14 @@ const statCards = computed(() => [
     icon: 'Headset',
     gradient: 'linear-gradient(135deg, #F59E0B, #FBBF24)',
     trend: '+15%',
+    trendUp: true,
+  },
+  {
+    key: 'todayCheckin',
+    label: '今日打卡',
+    icon: 'User',
+    gradient: 'linear-gradient(135deg, #EF4444, #F87171)',
+    trend: '实时',
     trendUp: true,
   },
 ])
@@ -288,9 +299,21 @@ async function loadStatistics() {
     })
   } catch {
     // 使用模拟数据
-    const mock = { totalUsers: 1286, totalVocabulary: 5420, totalReading: 328, totalListening: 156 }
+    const mock = { totalUsers: 1286, totalVocabulary: 5420, totalReading: 328, totalListening: 156, todayCheckin: 0 }
     Object.assign(statistics, mock)
     Object.keys(mock).forEach((key) => animateNumber(key, mock[key]))
+  }
+}
+
+async function loadTodayCheckin() {
+  try {
+    const res = await getTodayCheckinCount()
+    const count = res.data?.todayCheckinCount || 0
+    statistics.todayCheckin = count
+    animateNumber('todayCheckin', count)
+  } catch {
+    statistics.todayCheckin = 0
+    animateNumber('todayCheckin', 0)
   }
 }
 
@@ -341,6 +364,7 @@ async function loadScoreDistribution() {
 
 onMounted(() => {
   loadStatistics()
+  loadTodayCheckin()
   loadDailyActive()
   loadLevelCompletion()
   loadScoreDistribution()
@@ -378,7 +402,7 @@ onMounted(() => {
 /* ---- 统计卡片 ---- */
 .stat-cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: var(--spacing-6);
   margin-bottom: var(--spacing-6);
 }
@@ -496,7 +520,7 @@ onMounted(() => {
 /* ---- 响应式 ---- */
 @media (max-width: 1280px) {
   .stat-cards {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
