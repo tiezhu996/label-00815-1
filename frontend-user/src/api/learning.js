@@ -38,3 +38,10 @@ export function getLearningOverview() {
 export function getRecentLearning(params) {
   return request.get('/student/learning/recent', { params })
 }
+
+/**
+ * 获取打卡统计
+ */
+export function getCheckinStats() {
+  return request.get('/student/checkin/stats')
+}

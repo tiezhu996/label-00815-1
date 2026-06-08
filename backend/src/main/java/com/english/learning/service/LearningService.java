@@ -23,12 +23,14 @@ public class LearningService {
     private final LearningRecordMapper recordMapper;
     private final FavoriteWordMapper favoriteWordMapper;
     private final TestRecordMapper testRecordMapper;
+    private final CheckinService checkinService;
 
     public LearningService(LearningRecordMapper recordMapper, FavoriteWordMapper favoriteWordMapper,
-                           TestRecordMapper testRecordMapper) {
+                           TestRecordMapper testRecordMapper, CheckinService checkinService) {
         this.recordMapper = recordMapper;
         this.favoriteWordMapper = favoriteWordMapper;
         this.testRecordMapper = testRecordMapper;
+        this.checkinService = checkinService;
     }
 
     public void saveOrUpdateRecord(LearningRecord record) {
@@ -41,12 +43,14 @@ public class LearningService {
                         .last("LIMIT 1"));
         LearningRecord existing = list.isEmpty() ? null : list.get(0);
 
+        boolean wasCompleted = existing != null && Boolean.TRUE.equals(existing.getCompleted());
+        boolean nowCompleted = (record.getProgress() != null ? record.getProgress() : 0) >= 100;
+
         if (existing != null) {
             existing.setProgress(record.getProgress() != null ? record.getProgress() : 0);
             int addDuration = record.getDuration() != null ? record.getDuration() : 0;
             existing.setDuration((existing.getDuration() != null ? existing.getDuration() : 0) + addDuration);
-            int progress = record.getProgress() != null ? record.getProgress() : 0;
-            if (progress >= 100) {
+            if (nowCompleted) {
                 existing.setCompleted(true);
                 existing.setCompletedAt(LocalDateTime.now());
             } else {
@@ -55,13 +59,17 @@ public class LearningService {
             }
             recordMapper.updateById(existing);
         } else {
-            int progress = record.getProgress() != null ? record.getProgress() : 0;
-            if (progress >= 100) {
+            if (nowCompleted) {
                 record.setCompleted(true);
                 record.setCompletedAt(LocalDateTime.now());
             }
             recordMapper.insert(record);
         }
+
+        if (nowCompleted && !wasCompleted) {
+            checkinService.recordCheckin(record.getUserId(), record.getMaterialType(), record.getMaterialId());
+        }
+
         log.info("学习记录更新: userId={}, type={}, materialId={}, progress={}",
                 record.getUserId(), record.getMaterialType(), record.getMaterialId(), record.getProgress());
     }
@@ -150,6 +158,11 @@ public class LearningService {
         overview.put("favoriteCount", favoriteCount);
         overview.put("averageScore", avgScore != null ? avgScore : 0);
         overview.put("testCount", testRecordMapper.countByUser(userId));
+
+        Map<String, Object> checkinStats = checkinService.getCheckinStats(userId);
+        overview.put("currentStreak", checkinStats.get("currentStreak"));
+        overview.put("longestStreak", checkinStats.get("longestStreak"));
+        overview.put("checkedInToday", checkinStats.get("checkedInToday"));
 
         return overview;
     }

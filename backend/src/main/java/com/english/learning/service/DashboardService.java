@@ -21,11 +21,12 @@ public class DashboardService {
     private final LearningRecordMapper recordMapper;
     private final FavoriteWordMapper favoriteMapper;
     private final TestRecordMapper testRecordMapper;
+    private final CheckinService checkinService;
 
     public DashboardService(UserMapper userMapper, VocabularyMapper vocabularyMapper,
                             ReadingMaterialMapper readingMapper, ListeningMaterialMapper listeningMapper,
                             LearningRecordMapper recordMapper, FavoriteWordMapper favoriteMapper,
-                            TestRecordMapper testRecordMapper) {
+                            TestRecordMapper testRecordMapper, CheckinService checkinService) {
         this.userMapper = userMapper;
         this.vocabularyMapper = vocabularyMapper;
         this.readingMapper = readingMapper;
@@ -33,6 +34,7 @@ public class DashboardService {
         this.recordMapper = recordMapper;
         this.favoriteMapper = favoriteMapper;
         this.testRecordMapper = testRecordMapper;
+        this.checkinService = checkinService;
     }
 
     /** 供仪表盘分接口：统计概览，前端需要 totalUsers, totalVocabulary, totalReading, totalListening */
@@ -42,6 +44,7 @@ public class DashboardService {
         m.put("totalVocabulary", vocabularyMapper.countApproved());
         m.put("totalReading", readingMapper.countPublished());
         m.put("totalListening", listeningMapper.countPublished());
+        m.put("todayCheckins", checkinService.countTodayCheckinUsers());
         return m;
     }
 

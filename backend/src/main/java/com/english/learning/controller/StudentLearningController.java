@@ -23,15 +23,17 @@ public class StudentLearningController {
     private final FavoriteService favoriteService;
     private final VocabularyService vocabularyService;
     private final UserService userService;
+    private final CheckinService checkinService;
 
     public StudentLearningController(LearningService learningService, TestService testService,
                                      FavoriteService favoriteService, VocabularyService vocabularyService,
-                                     UserService userService) {
+                                     UserService userService, CheckinService checkinService) {
         this.learningService = learningService;
         this.testService = testService;
         this.favoriteService = favoriteService;
         this.vocabularyService = vocabularyService;
         this.userService = userService;
+        this.checkinService = checkinService;
     }
 
     // === 学习记录 ===
@@ -79,6 +81,12 @@ public class StudentLearningController {
     public Result<Map<String, Object>> learningOverview(Authentication auth) {
         Long userId = (Long) auth.getPrincipal();
         return Result.success(learningService.getUserLearningOverview(userId));
+    }
+
+    @GetMapping("/checkin/stats")
+    public Result<Map<String, Object>> checkinStats(Authentication auth) {
+        Long userId = (Long) auth.getPrincipal();
+        return Result.success(checkinService.getCheckinStats(userId));
     }
 
     // === 测试 ===
