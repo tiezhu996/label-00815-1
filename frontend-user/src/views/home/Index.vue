@@ -24,8 +24,43 @@
       </div>
     </section>
 
+    <!-- Checkin Streak -->
+    <section class="checkin-section animate-fade-in-up delay-2">
+      <div class="checkin-card" v-loading="overviewLoading">
+        <div class="checkin-main">
+          <div class="checkin-icon-wrap" :class="{ 'checked': overview.checkedInToday }">
+            <el-icon :size="32"><Calendar /></el-icon>
+          </div>
+          <div class="checkin-info">
+            <div class="checkin-header">
+              <h3>每日打卡</h3>
+              <el-tag v-if="overview.checkedInToday" type="success" size="small">今日已打卡</el-tag>
+              <el-tag v-else type="info" size="small">今日未打卡</el-tag>
+            </div>
+            <div class="checkin-streaks">
+              <div class="streak-item">
+                <span class="streak-value text-primary">{{ overview.currentStreak || 0 }}</span>
+                <span class="streak-label">连续打卡</span>
+              </div>
+              <div class="streak-divider"></div>
+              <div class="streak-item">
+                <span class="streak-value text-accent">{{ overview.longestStreak || 0 }}</span>
+                <span class="streak-label">历史最长</span>
+              </div>
+            </div>
+            <p class="checkin-tip">完成阅读或听力训练即可自动打卡，坚持每天学习养成好习惯！</p>
+          </div>
+        </div>
+        <div class="checkin-decoration">
+          <div class="deco-dot dot-1"></div>
+          <div class="deco-dot dot-2"></div>
+          <div class="deco-dot dot-3"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Learning Overview -->
-    <section class="overview-section animate-fade-in-up delay-2">
+    <section class="overview-section animate-fade-in-up delay-4">
       <h2 class="section-title">
         <el-icon :size="20"><DataAnalysis /></el-icon>
         学习概览
@@ -71,7 +106,7 @@
     </section>
 
     <!-- Recommended Reading -->
-    <section class="recommend-section animate-fade-in-up delay-4">
+    <section class="recommend-section animate-fade-in-up delay-6">
       <div class="section-header">
         <h2 class="section-title">
           <el-icon :size="20"><Reading /></el-icon>
@@ -110,7 +145,7 @@
     </section>
 
     <!-- Recommended Listening -->
-    <section class="recommend-section animate-fade-in-up delay-6">
+    <section class="recommend-section animate-fade-in-up delay-8">
       <div class="section-header">
         <h2 class="section-title">
           <el-icon :size="20"><Headset /></el-icon>
@@ -157,6 +192,7 @@ import { useAuthStore } from '@/stores/auth'
 import { getLearningOverview } from '@/api/learning'
 import { getRecommendedReading } from '@/api/reading'
 import { getRecommendedListening } from '@/api/listening'
+import { Calendar } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -309,6 +345,148 @@ onMounted(() => {
 @keyframes floatBounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
+}
+
+/* Checkin Card */
+.checkin-card {
+  background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+  border: 1px solid #FED7AA;
+  border-radius: var(--radius-2xl);
+  padding: var(--space-6) var(--space-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.checkin-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  position: relative;
+  z-index: 1;
+}
+
+.checkin-icon-wrap {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #F97316, #FB923C);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.3);
+  transition: all var(--transition-base);
+}
+
+.checkin-icon-wrap.checked {
+  background: linear-gradient(135deg, #10B981, #34D399);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+}
+
+.checkin-info {
+  flex: 1;
+}
+
+.checkin-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.checkin-header h3 {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.checkin-streaks {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-bottom: var(--space-2);
+}
+
+.streak-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.streak-value {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  line-height: 1;
+}
+
+.streak-value.text-primary {
+  color: var(--color-primary);
+}
+
+.streak-value.text-accent {
+  color: var(--color-accent);
+}
+
+.streak-label {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+.streak-divider {
+  width: 1px;
+  height: 40px;
+  background: #FED7AA;
+}
+
+.checkin-tip {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.checkin-decoration {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 120px;
+  pointer-events: none;
+}
+
+.deco-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(249, 115, 22, 0.15);
+}
+
+.dot-1 {
+  width: 80px;
+  height: 80px;
+  right: -20px;
+  top: -20px;
+}
+
+.dot-2 {
+  width: 48px;
+  height: 48px;
+  right: 40px;
+  bottom: 20px;
+}
+
+.dot-3 {
+  width: 24px;
+  height: 24px;
+  right: 80px;
+  top: 30px;
+  background: rgba(249, 115, 22, 0.2);
 }
 
 /* Section titles */

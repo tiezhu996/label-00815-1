@@ -81,7 +81,7 @@ import {
   getStatistics, getDailyActiveUsers,
   getLevelCompletion, getScoreDistribution,
 } from '@/api/dashboard'
-import { User, Reading, Headset, Collection, Top, Bottom } from '@element-plus/icons-vue'
+import { User, Reading, Headset, Collection, Top, Bottom, Calendar } from '@element-plus/icons-vue'
 
 use([
   CanvasRenderer, LineChart, PieChart, BarChart,
@@ -97,6 +97,7 @@ const statistics = reactive({
   totalVocabulary: 0,
   totalReading: 0,
   totalListening: 0,
+  todayCheckins: 0,
 })
 
 const animatedValues = reactive({
@@ -104,6 +105,7 @@ const animatedValues = reactive({
   totalVocabulary: 0,
   totalReading: 0,
   totalListening: 0,
+  todayCheckins: 0,
 })
 
 const statCards = computed(() => [
@@ -113,6 +115,14 @@ const statCards = computed(() => [
     icon: 'User',
     gradient: 'linear-gradient(135deg, #2563EB, #3B82F6)',
     trend: '+12%',
+    trendUp: true,
+  },
+  {
+    key: 'todayCheckins',
+    label: '今日打卡',
+    icon: 'Calendar',
+    gradient: 'linear-gradient(135deg, #F97316, #FB923C)',
+    trend: '实时',
     trendUp: true,
   },
   {
@@ -287,10 +297,9 @@ async function loadStatistics() {
       animateNumber(key, data[key] || 0)
     })
   } catch {
-    // 使用模拟数据
-    const mock = { totalUsers: 1286, totalVocabulary: 5420, totalReading: 328, totalListening: 156 }
-    Object.assign(statistics, mock)
-    Object.keys(mock).forEach((key) => animateNumber(key, mock[key]))
+    Object.keys(statistics).forEach((key) => {
+      animateNumber(key, 0)
+    })
   }
 }
 
@@ -299,15 +308,7 @@ async function loadDailyActive() {
     const res = await getDailyActiveUsers({ days: dailyRange.value })
     dailyActiveData.value = res.data || { dates: [], values: [] }
   } catch {
-    const dates = []
-    const values = []
-    for (let i = parseInt(dailyRange.value); i > 0; i--) {
-      const d = new Date()
-      d.setDate(d.getDate() - i)
-      dates.push(`${d.getMonth() + 1}/${d.getDate()}`)
-      values.push(Math.floor(Math.random() * 200 + 50))
-    }
-    dailyActiveData.value = { dates, values }
+    dailyActiveData.value = { dates: [], values: [] }
   }
 }
 
@@ -316,14 +317,7 @@ async function loadLevelCompletion() {
     const res = await getLevelCompletion()
     levelPieData.value = res.data || []
   } catch {
-    levelPieData.value = [
-      { name: 'A1 入门', value: 420 },
-      { name: 'A2 初级', value: 380 },
-      { name: 'B1 中级', value: 290 },
-      { name: 'B2 中高级', value: 180 },
-      { name: 'C1 高级', value: 95 },
-      { name: 'C2 精通', value: 42 },
-    ]
+    levelPieData.value = []
   }
 }
 
@@ -332,10 +326,7 @@ async function loadScoreDistribution() {
     const res = await getScoreDistribution()
     scoreBarData.value = res.data || { ranges: [], values: [] }
   } catch {
-    scoreBarData.value = {
-      ranges: ['0-20', '20-40', '40-60', '60-80', '80-100'],
-      values: [25, 68, 185, 342, 256],
-    }
+    scoreBarData.value = { ranges: [], values: [] }
   }
 }
 
@@ -378,7 +369,7 @@ onMounted(() => {
 /* ---- 统计卡片 ---- */
 .stat-cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: var(--spacing-6);
   margin-bottom: var(--spacing-6);
 }
@@ -495,6 +486,12 @@ onMounted(() => {
 
 /* ---- 响应式 ---- */
 @media (max-width: 1280px) {
+  .stat-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
   .stat-cards {
     grid-template-columns: repeat(2, 1fr);
   }
