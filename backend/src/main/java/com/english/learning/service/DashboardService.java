@@ -42,6 +42,7 @@ public class DashboardService {
         m.put("totalVocabulary", vocabularyMapper.countApproved());
         m.put("totalReading", readingMapper.countPublished());
         m.put("totalListening", listeningMapper.countPublished());
+        m.put("todayCheckin", userMapper.countTodayCheckinUsers());
         return m;
     }
 
@@ -53,6 +54,7 @@ public class DashboardService {
         stats.setTotalReadingMaterials(readingMapper.countPublished());
         stats.setTotalListeningMaterials(listeningMapper.countPublished());
         stats.setTodayActiveStudents(userMapper.countTodayActiveStudents());
+        stats.setTodayCheckinStudents(userMapper.countTodayCheckinUsers());
 
         Double readingCompletion = recordMapper.getAverageCompletion("READING");
         stats.setAverageReadingCompletion(readingCompletion != null ? readingCompletion : 0);

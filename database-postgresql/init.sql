@@ -21,6 +21,9 @@ CREATE TABLE sys_user (
     role            VARCHAR(20)  NOT NULL DEFAULT 'STUDENT',  -- ADMIN / STUDENT
     vocabulary_level VARCHAR(20) DEFAULT 'MIDDLE_SCHOOL',     -- ELEMENTARY / MIDDLE_SCHOOL / HIGH_SCHOOL / COLLEGE
     status          SMALLINT     NOT NULL DEFAULT 1,           -- 1=启用 0=禁用
+    current_streak  INT          NOT NULL DEFAULT 0,           -- 当前连续打卡天数
+    max_streak      INT          NOT NULL DEFAULT 0,           -- 历史最长连续打卡天数
+    last_checkin_date DATE,                                     -- 最后打卡日期
     created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
