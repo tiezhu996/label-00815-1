@@ -81,6 +81,12 @@ public class StudentLearningController {
         return Result.success(learningService.getUserLearningOverview(userId));
     }
 
+    @GetMapping("/learning/streak")
+    public Result<Map<String, Object>> learningStreak(Authentication auth) {
+        Long userId = (Long) auth.getPrincipal();
+        return Result.success(learningService.getCheckInStreak(userId));
+    }
+
     // === 测试 ===
     @GetMapping("/test/questions")
     public Result<List<Question>> getQuestions(@RequestParam String materialType, @RequestParam Long materialId) {

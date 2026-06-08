@@ -12,6 +12,7 @@ public class DashboardStats {
     private long totalReadingMaterials;
     private long totalListeningMaterials;
     private long todayActiveStudents;
+    private long todayCheckIn;
     private double averageReadingCompletion;
     private double averageListeningCompletion;
     private double averageVocabularyMastery;

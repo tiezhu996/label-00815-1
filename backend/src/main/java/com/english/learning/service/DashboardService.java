@@ -21,11 +21,12 @@ public class DashboardService {
     private final LearningRecordMapper recordMapper;
     private final FavoriteWordMapper favoriteMapper;
     private final TestRecordMapper testRecordMapper;
+    private final CheckInMapper checkInMapper;
 
     public DashboardService(UserMapper userMapper, VocabularyMapper vocabularyMapper,
                             ReadingMaterialMapper readingMapper, ListeningMaterialMapper listeningMapper,
                             LearningRecordMapper recordMapper, FavoriteWordMapper favoriteMapper,
-                            TestRecordMapper testRecordMapper) {
+                            TestRecordMapper testRecordMapper, CheckInMapper checkInMapper) {
         this.userMapper = userMapper;
         this.vocabularyMapper = vocabularyMapper;
         this.readingMapper = readingMapper;
@@ -33,15 +34,17 @@ public class DashboardService {
         this.recordMapper = recordMapper;
         this.favoriteMapper = favoriteMapper;
         this.testRecordMapper = testRecordMapper;
+        this.checkInMapper = checkInMapper;
     }
 
-    /** 供仪表盘分接口：统计概览，前端需要 totalUsers, totalVocabulary, totalReading, totalListening */
+    /** 供仪表盘分接口：统计概览，前端需要 totalUsers, totalVocabulary, totalReading, totalListening, todayCheckIn */
     public Map<String, Object> getStatistics() {
         Map<String, Object> m = new HashMap<>();
         m.put("totalUsers", userMapper.countActiveStudents());
         m.put("totalVocabulary", vocabularyMapper.countApproved());
         m.put("totalReading", readingMapper.countPublished());
         m.put("totalListening", listeningMapper.countPublished());
+        m.put("todayCheckIn", checkInMapper.countTodayCheckInUsers());
         return m;
     }
 
@@ -53,6 +56,7 @@ public class DashboardService {
         stats.setTotalReadingMaterials(readingMapper.countPublished());
         stats.setTotalListeningMaterials(listeningMapper.countPublished());
         stats.setTodayActiveStudents(userMapper.countTodayActiveStudents());
+        stats.setTodayCheckIn(checkInMapper.countTodayCheckInUsers());
 
         Double readingCompletion = recordMapper.getAverageCompletion("READING");
         stats.setAverageReadingCompletion(readingCompletion != null ? readingCompletion : 0);
