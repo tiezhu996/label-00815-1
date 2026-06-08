@@ -1,5 +1,41 @@
 <template>
   <div class="home-page">
+    <!-- Streak Section -->
+    <section class="streak-section animate-fade-in-up delay-1" v-loading="streakLoading">
+      <div class="streak-card streak-current">
+        <div class="streak-icon-wrap">
+          <el-icon :size="28"><Calendar /></el-icon>
+        </div>
+        <div class="streak-info">
+          <span class="streak-label">连续打卡天数</span>
+          <span class="streak-value">
+            {{ streak.currentStreak || 0 }}
+            <span class="streak-unit">天</span>
+          </span>
+          <span class="streak-tip" :class="{ done: streak.checkedInToday }">
+            <el-icon :size="12">
+              <Check v-if="streak.checkedInToday" />
+              <Warning v-else />
+            </el-icon>
+            {{ streak.checkedInToday ? '今日已打卡' : '今日尚未打卡，完成阅读或听力即可' }}
+          </span>
+        </div>
+      </div>
+      <div class="streak-card streak-longest">
+        <div class="streak-icon-wrap">
+          <el-icon :size="28"><Trophy /></el-icon>
+        </div>
+        <div class="streak-info">
+          <span class="streak-label">历史最长记录</span>
+          <span class="streak-value">
+            {{ streak.longestStreak || 0 }}
+            <span class="streak-unit">天</span>
+          </span>
+          <span class="streak-tip">坚持就是胜利，挑战自己的最佳成绩</span>
+        </div>
+      </div>
+    </section>
+
     <!-- Welcome Section -->
     <section class="welcome-section animate-fade-in-up">
       <div class="welcome-card">
@@ -154,7 +190,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { getLearningOverview } from '@/api/learning'
+import { getLearningOverview, getCheckInStreak } from '@/api/learning'
 import { getRecommendedReading } from '@/api/reading'
 import { getRecommendedListening } from '@/api/listening'
 
@@ -163,6 +199,8 @@ const authStore = useAuthStore()
 
 const overview = ref({})
 const overviewLoading = ref(false)
+const streak = ref({ currentStreak: 0, longestStreak: 0, checkedInToday: false })
+const streakLoading = ref(false)
 const recommendedReading = ref([])
 const readingLoading = ref(false)
 const recommendedListening = ref([])
@@ -196,6 +234,18 @@ async function fetchOverview() {
   }
 }
 
+async function fetchStreak() {
+  streakLoading.value = true
+  try {
+    const res = await getCheckInStreak()
+    streak.value = res.data || { currentStreak: 0, longestStreak: 0, checkedInToday: false }
+  } catch {
+    streak.value = { currentStreak: 0, longestStreak: 0, checkedInToday: false }
+  } finally {
+    streakLoading.value = false
+  }
+}
+
 async function fetchRecommendedReading() {
   readingLoading.value = true
   try {
@@ -222,6 +272,7 @@ async function fetchRecommendedListening() {
 
 onMounted(() => {
   fetchOverview()
+  fetchStreak()
   fetchRecommendedReading()
   fetchRecommendedListening()
 })
@@ -232,6 +283,85 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+}
+
+/* Streak */
+.streak-section {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.streak-card {
+  border-radius: var(--radius-2xl);
+  padding: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: white;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.streak-current {
+  background: linear-gradient(135deg, #F97316, #FB923C);
+}
+
+.streak-longest {
+  background: linear-gradient(135deg, #8B5CF6, #A78BFA);
+}
+
+.streak-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.streak-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.streak-label {
+  font-size: var(--text-sm);
+  opacity: 0.9;
+}
+
+.streak-value {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  line-height: 1.1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.streak-unit {
+  font-size: var(--text-base);
+  font-weight: var(--font-medium);
+  opacity: 0.85;
+}
+
+.streak-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  opacity: 0.92;
+  margin-top: 4px;
+}
+
+.streak-tip.done {
+  font-weight: var(--font-semibold);
 }
 
 /* Welcome */
@@ -518,6 +648,10 @@ onMounted(() => {
   }
 
   .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .streak-section {
     grid-template-columns: 1fr;
   }
 }

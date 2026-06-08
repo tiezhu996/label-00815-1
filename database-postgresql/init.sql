@@ -228,6 +228,21 @@ CREATE INDEX idx_log_user ON operation_log(user_id);
 CREATE INDEX idx_log_created ON operation_log(created_at);
 
 -- ============================================================
+-- 12. 打卡记录表
+-- ============================================================
+CREATE TABLE check_in (
+    id              BIGSERIAL PRIMARY KEY,
+    user_id         BIGINT       NOT NULL REFERENCES sys_user(id),
+    check_date      DATE         NOT NULL,
+    created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, check_date)
+);
+
+CREATE INDEX idx_check_in_user ON check_in(user_id);
+CREATE INDEX idx_check_in_date ON check_in(check_date);
+CREATE INDEX idx_check_in_user_date ON check_in(user_id, check_date);
+
+-- ============================================================
 -- 种子数据
 -- ============================================================
 
@@ -596,3 +611,11 @@ INSERT INTO operation_log (user_id, username, operation, method, ip, duration, c
 (2, 'user', '学员登录', 'POST /api/auth/login', '192.168.1.100', 38, '2026-02-10 09:00:00'),
 (2, 'user', '完成阅读训练', 'POST /api/learning/record', '192.168.1.100', 55, '2026-02-10 09:30:00'),
 (3, 'student1', '学员注册', 'POST /api/auth/register', '192.168.1.101', 120, '2026-02-09 08:00:00');
+
+-- 打卡记录（基于已有完成的学习记录回填，确保上线即有真实数据）
+INSERT INTO check_in (user_id, check_date, created_at)
+SELECT user_id, DATE(completed_at) AS check_date, MIN(completed_at) AS created_at
+FROM learning_record
+WHERE completed = TRUE AND completed_at IS NOT NULL
+GROUP BY user_id, DATE(completed_at)
+ON CONFLICT (user_id, check_date) DO NOTHING;

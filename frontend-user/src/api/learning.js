@@ -32,6 +32,14 @@ export function getLearningOverview() {
 }
 
 /**
+ * 获取连续打卡天数与历史最长记录
+ * @returns {Promise} { currentStreak, longestStreak, checkedInToday }
+ */
+export function getCheckInStreak() {
+  return request.get('/student/learning/streak')
+}
+
+/**
  * 获取最近学习记录
  * @param {Object} params - { current, size }
  */
