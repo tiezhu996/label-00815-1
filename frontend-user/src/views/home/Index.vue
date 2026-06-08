@@ -24,6 +24,34 @@
       </div>
     </section>
 
+    <!-- Checkin Streak -->
+    <section class="checkin-section animate-fade-in-up delay-1">
+      <h2 class="section-title">
+        <el-icon :size="20"><Calendar /></el-icon>
+        打卡记录
+      </h2>
+      <div class="checkin-cards">
+        <div class="checkin-card checkin-current" v-loading="checkinLoading">
+          <div class="checkin-flame">
+            <span class="flame-emoji">🔥</span>
+          </div>
+          <div class="checkin-info">
+            <span class="checkin-value">{{ checkin.currentStreak || 0 }}</span>
+            <span class="checkin-label">当前连续打卡（天）</span>
+          </div>
+        </div>
+        <div class="checkin-card checkin-longest" v-loading="checkinLoading">
+          <div class="checkin-trophy">
+            <span class="trophy-emoji">🏆</span>
+          </div>
+          <div class="checkin-info">
+            <span class="checkin-value">{{ checkin.longestStreak || 0 }}</span>
+            <span class="checkin-label">历史最长记录（天）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Learning Overview -->
     <section class="overview-section animate-fade-in-up delay-2">
       <h2 class="section-title">
@@ -155,6 +183,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { getLearningOverview } from '@/api/learning'
+import { getCheckinStreak } from '@/api/checkin'
 import { getRecommendedReading } from '@/api/reading'
 import { getRecommendedListening } from '@/api/listening'
 
@@ -163,6 +192,8 @@ const authStore = useAuthStore()
 
 const overview = ref({})
 const overviewLoading = ref(false)
+const checkin = ref({})
+const checkinLoading = ref(false)
 const recommendedReading = ref([])
 const readingLoading = ref(false)
 const recommendedListening = ref([])
@@ -196,6 +227,18 @@ async function fetchOverview() {
   }
 }
 
+async function fetchCheckinStreak() {
+  checkinLoading.value = true
+  try {
+    const res = await getCheckinStreak()
+    checkin.value = res.data || {}
+  } catch {
+    checkin.value = {}
+  } finally {
+    checkinLoading.value = false
+  }
+}
+
 async function fetchRecommendedReading() {
   readingLoading.value = true
   try {
@@ -222,6 +265,7 @@ async function fetchRecommendedListening() {
 
 onMounted(() => {
   fetchOverview()
+  fetchCheckinStreak()
   fetchRecommendedReading()
   fetchRecommendedListening()
 })
@@ -309,6 +353,86 @@ onMounted(() => {
 @keyframes floatBounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
+}
+
+/* Checkin Streak */
+.checkin-section .section-title {
+  margin-bottom: var(--space-4);
+}
+
+.checkin-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.checkin-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  transition: all var(--transition-base);
+  box-shadow: var(--shadow-sm);
+}
+
+.checkin-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.checkin-current {
+  border-left: 4px solid #F59E0B;
+}
+
+.checkin-longest {
+  border-left: 4px solid #8B5CF6;
+}
+
+.checkin-flame,
+.checkin-trophy {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.checkin-flame {
+  background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+}
+
+.checkin-trophy {
+  background: linear-gradient(135deg, #EDE9FE, #DDD6FE);
+}
+
+.flame-emoji,
+.trophy-emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.checkin-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.checkin-value {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.checkin-label {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  margin-top: 2px;
 }
 
 /* Section titles */
@@ -511,6 +635,10 @@ onMounted(() => {
 
   .welcome-illustration {
     display: none;
+  }
+
+  .checkin-cards {
+    grid-template-columns: 1fr;
   }
 
   .overview-grid {

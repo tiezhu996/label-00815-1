@@ -210,6 +210,20 @@ CREATE TABLE favorite_word (
 CREATE INDEX idx_favorite_user ON favorite_word(user_id);
 
 -- ============================================================
+-- 12. 打卡记录表
+-- ============================================================
+CREATE TABLE checkin_record (
+    id              BIGSERIAL PRIMARY KEY,
+    user_id         BIGINT       NOT NULL REFERENCES sys_user(id),
+    checkin_date    DATE         NOT NULL,
+    created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, checkin_date)
+);
+
+CREATE INDEX idx_checkin_user ON checkin_record(user_id);
+CREATE INDEX idx_checkin_date ON checkin_record(checkin_date);
+
+-- ============================================================
 -- 11. 操作日志表
 -- ============================================================
 CREATE TABLE operation_log (

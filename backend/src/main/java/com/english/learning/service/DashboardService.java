@@ -21,11 +21,12 @@ public class DashboardService {
     private final LearningRecordMapper recordMapper;
     private final FavoriteWordMapper favoriteMapper;
     private final TestRecordMapper testRecordMapper;
+    private final CheckinService checkinService;
 
     public DashboardService(UserMapper userMapper, VocabularyMapper vocabularyMapper,
                             ReadingMaterialMapper readingMapper, ListeningMaterialMapper listeningMapper,
                             LearningRecordMapper recordMapper, FavoriteWordMapper favoriteMapper,
-                            TestRecordMapper testRecordMapper) {
+                            TestRecordMapper testRecordMapper, CheckinService checkinService) {
         this.userMapper = userMapper;
         this.vocabularyMapper = vocabularyMapper;
         this.readingMapper = readingMapper;
@@ -33,6 +34,7 @@ public class DashboardService {
         this.recordMapper = recordMapper;
         this.favoriteMapper = favoriteMapper;
         this.testRecordMapper = testRecordMapper;
+        this.checkinService = checkinService;
     }
 
     /** 供仪表盘分接口：统计概览，前端需要 totalUsers, totalVocabulary, totalReading, totalListening */
@@ -123,5 +125,11 @@ public class DashboardService {
     /** 最近活动（占位：暂无活动表时返回空列表） */
     public List<Map<String, Object>> getRecentActivities(int size) {
         return new ArrayList<>();
+    }
+
+    public Map<String, Object> getTodayCheckinCount() {
+        Map<String, Object> result = new HashMap<>();
+        result.put("todayCheckinCount", checkinService.getTodayCheckinCount());
+        return result;
     }
 }

@@ -12,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -23,12 +22,14 @@ public class LearningService {
     private final LearningRecordMapper recordMapper;
     private final FavoriteWordMapper favoriteWordMapper;
     private final TestRecordMapper testRecordMapper;
+    private final CheckinService checkinService;
 
     public LearningService(LearningRecordMapper recordMapper, FavoriteWordMapper favoriteWordMapper,
-                           TestRecordMapper testRecordMapper) {
+            TestRecordMapper testRecordMapper, CheckinService checkinService) {
         this.recordMapper = recordMapper;
         this.favoriteWordMapper = favoriteWordMapper;
         this.testRecordMapper = testRecordMapper;
+        this.checkinService = checkinService;
     }
 
     public void saveOrUpdateRecord(LearningRecord record) {
@@ -49,6 +50,7 @@ public class LearningService {
             if (progress >= 100) {
                 existing.setCompleted(true);
                 existing.setCompletedAt(LocalDateTime.now());
+                checkinService.checkin(record.getUserId());
             } else {
                 existing.setCompleted(false);
                 existing.setCompletedAt(null);
@@ -59,6 +61,7 @@ public class LearningService {
             if (progress >= 100) {
                 record.setCompleted(true);
                 record.setCompletedAt(LocalDateTime.now());
+                checkinService.checkin(record.getUserId());
             }
             recordMapper.insert(record);
         }
@@ -152,5 +155,9 @@ public class LearningService {
         overview.put("testCount", testRecordMapper.countByUser(userId));
 
         return overview;
+    }
+
+    public Map<String, Object> getCheckinStreak(Long userId) {
+        return checkinService.getStreak(userId);
     }
 }
