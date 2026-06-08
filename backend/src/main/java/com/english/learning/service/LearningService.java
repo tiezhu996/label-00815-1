@@ -5,13 +5,16 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.english.learning.entity.FavoriteWord;
 import com.english.learning.entity.LearningRecord;
+import com.english.learning.entity.User;
 import com.english.learning.mapper.FavoriteWordMapper;
 import com.english.learning.mapper.LearningRecordMapper;
 import com.english.learning.mapper.TestRecordMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,12 +26,14 @@ public class LearningService {
     private final LearningRecordMapper recordMapper;
     private final FavoriteWordMapper favoriteWordMapper;
     private final TestRecordMapper testRecordMapper;
+    private final UserService userService;
 
     public LearningService(LearningRecordMapper recordMapper, FavoriteWordMapper favoriteWordMapper,
-                           TestRecordMapper testRecordMapper) {
+                           TestRecordMapper testRecordMapper, UserService userService) {
         this.recordMapper = recordMapper;
         this.favoriteWordMapper = favoriteWordMapper;
         this.testRecordMapper = testRecordMapper;
+        this.userService = userService;
     }
 
     public void saveOrUpdateRecord(LearningRecord record) {
@@ -40,6 +45,9 @@ public class LearningService {
                         .orderByDesc(LearningRecord::getUpdatedAt)
                         .last("LIMIT 1"));
         LearningRecord existing = list.isEmpty() ? null : list.get(0);
+
+        boolean wasCompleted = existing != null && Boolean.TRUE.equals(existing.getCompleted());
+        boolean willComplete = (record.getProgress() != null ? record.getProgress() : 0) >= 100;
 
         if (existing != null) {
             existing.setProgress(record.getProgress() != null ? record.getProgress() : 0);
@@ -62,6 +70,11 @@ public class LearningService {
             }
             recordMapper.insert(record);
         }
+
+        if (!wasCompleted && willComplete) {
+            userService.updateCheckin(record.getUserId());
+        }
+
         log.info("学习记录更新: userId={}, type={}, materialId={}, progress={}",
                 record.getUserId(), record.getMaterialType(), record.getMaterialId(), record.getProgress());
     }
@@ -150,6 +163,26 @@ public class LearningService {
         overview.put("favoriteCount", favoriteCount);
         overview.put("averageScore", avgScore != null ? avgScore : 0);
         overview.put("testCount", testRecordMapper.countByUser(userId));
+
+        User user = userService.getById(userId);
+        if (user != null) {
+            LocalDate lastCheckin = user.getLastCheckinDate();
+            int currentStreak = 0;
+            if (lastCheckin != null) {
+                LocalDate today = LocalDate.now();
+                LocalDate yesterday = today.minusDays(1);
+                if (lastCheckin.equals(today) || lastCheckin.equals(yesterday)) {
+                    currentStreak = user.getCurrentStreak() != null ? user.getCurrentStreak() : 0;
+                }
+            }
+            overview.put("currentStreak", currentStreak);
+            overview.put("maxStreak", user.getMaxStreak() != null ? user.getMaxStreak() : 0);
+            overview.put("lastCheckinDate", user.getLastCheckinDate() != null ? user.getLastCheckinDate().toString() : null);
+        } else {
+            overview.put("currentStreak", 0);
+            overview.put("maxStreak", 0);
+            overview.put("lastCheckinDate", null);
+        }
 
         return overview;
     }

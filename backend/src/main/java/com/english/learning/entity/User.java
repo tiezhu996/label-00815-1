@@ -3,6 +3,7 @@ package com.english.learning.entity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -23,6 +24,9 @@ public class User implements Serializable {
     private String role;
     private String vocabularyLevel;
     private Integer status;
+    private Integer currentStreak;
+    private Integer maxStreak;
+    private LocalDate lastCheckinDate;
 
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

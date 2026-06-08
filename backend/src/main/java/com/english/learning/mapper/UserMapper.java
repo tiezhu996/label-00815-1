@@ -22,4 +22,7 @@ public interface UserMapper extends BaseMapper<User> {
             "FROM learning_record WHERE created_at >= CURRENT_DATE - ((#{days})::integer * INTERVAL '1 day') " +
             "GROUP BY DATE(created_at) ORDER BY date")
     List<Map<String, Object>> getDailyActiveUsers(@Param("days") int days);
+
+    @Select("SELECT COUNT(*) FROM sys_user WHERE last_checkin_date = CURRENT_DATE AND role = 'STUDENT' AND status = 1")
+    long countTodayCheckinUsers();
 }

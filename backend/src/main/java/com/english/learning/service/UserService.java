@@ -11,6 +11,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+
 @Slf4j
 @Service
 public class UserService {
@@ -100,5 +103,42 @@ public class UserService {
         user.setVocabularyLevel(profile.getVocabularyLevel());
         userMapper.updateById(user);
         log.info("用户资料更新: userId={}", userId);
+    }
+
+    public void updateCheckin(Long userId) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            return;
+        }
+        LocalDate today = LocalDate.now();
+        LocalDate lastCheckin = user.getLastCheckinDate();
+        
+        if (lastCheckin != null && lastCheckin.equals(today)) {
+            return;
+        }
+        
+        int currentStreak = 0;
+        if (lastCheckin != null && ChronoUnit.DAYS.between(lastCheckin, today) == 1) {
+            currentStreak = (user.getCurrentStreak() != null ? user.getCurrentStreak() : 0) + 1;
+        } else {
+            currentStreak = 1;
+        }
+        
+        int maxStreak = user.getMaxStreak() != null ? user.getMaxStreak() : 0;
+        if (currentStreak > maxStreak) {
+            maxStreak = currentStreak;
+        }
+        
+        User update = new User();
+        update.setId(userId);
+        update.setCurrentStreak(currentStreak);
+        update.setMaxStreak(maxStreak);
+        update.setLastCheckinDate(today);
+        userMapper.updateById(update);
+        log.info("用户打卡成功: userId={}, currentStreak={}, maxStreak={}", userId, currentStreak, maxStreak);
+    }
+
+    public long getTodayCheckinCount() {
+        return userMapper.countTodayCheckinUsers();
     }
 }

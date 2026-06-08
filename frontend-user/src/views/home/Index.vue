@@ -24,8 +24,39 @@
       </div>
     </section>
 
+    <!-- Check-in Section -->
+    <section class="checkin-section animate-fade-in-up delay-2">
+      <div class="checkin-card" v-loading="overviewLoading">
+        <div class="checkin-main">
+          <div class="checkin-icon">
+            <el-icon :size="36"><Calendar /></el-icon>
+          </div>
+          <div class="checkin-info">
+            <div class="checkin-streak">
+              <span class="streak-number">{{ overview.currentStreak || 0 }}</span>
+              <span class="streak-unit">天</span>
+            </div>
+            <p class="checkin-label">连续打卡</p>
+          </div>
+        </div>
+        <div class="checkin-divider"></div>
+        <div class="checkin-record">
+          <div class="record-item">
+            <span class="record-label">历史最长</span>
+            <span class="record-value">{{ overview.maxStreak || 0 }} 天</span>
+          </div>
+          <div class="record-item">
+            <span class="record-label">今日状态</span>
+            <span class="record-value" :class="{ 'checked-in': isTodayCheckedIn }">
+              {{ isTodayCheckedIn ? '已打卡' : '未打卡' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Learning Overview -->
-    <section class="overview-section animate-fade-in-up delay-2">
+    <section class="overview-section animate-fade-in-up delay-4">
       <h2 class="section-title">
         <el-icon :size="20"><DataAnalysis /></el-icon>
         学习概览
@@ -157,6 +188,7 @@ import { useAuthStore } from '@/stores/auth'
 import { getLearningOverview } from '@/api/learning'
 import { getRecommendedReading } from '@/api/reading'
 import { getRecommendedListening } from '@/api/listening'
+import { Calendar, DataAnalysis, Reading, Headset, Collection, Finished, Star, ArrowRight, View, Folder, Clock } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -175,6 +207,12 @@ const greetingText = computed(() => {
   if (hour < 14) return '中午好'
   if (hour < 18) return '下午好'
   return '晚上好'
+})
+
+const isTodayCheckedIn = computed(() => {
+  if (!overview.value.lastCheckinDate) return false
+  const today = new Date().toISOString().split('T')[0]
+  return overview.value.lastCheckinDate === today
 })
 
 function formatDuration(seconds) {
@@ -232,6 +270,112 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+}
+
+/* Check-in Card */
+.checkin-section {
+}
+
+.checkin-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-6) var(--space-8);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-base);
+}
+
+.checkin-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.checkin-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-shrink: 0;
+}
+
+.checkin-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #F59E0B, #FBBF24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.checkin-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.checkin-streak {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  line-height: 1;
+}
+
+.streak-number {
+  font-family: var(--font-heading);
+  font-size: var(--text-4xl);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+}
+
+.streak-unit {
+  font-size: var(--text-lg);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+}
+
+.checkin-label {
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+  margin-top: var(--space-2);
+}
+
+.checkin-divider {
+  width: 1px;
+  height: 60px;
+  background: var(--border-default);
+  flex-shrink: 0;
+}
+
+.checkin-record {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1;
+}
+
+.record-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.record-label {
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+}
+
+.record-value {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.record-value.checked-in {
+  color: var(--color-success);
 }
 
 /* Welcome */
